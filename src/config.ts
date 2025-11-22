@@ -1,9 +1,8 @@
-import { initializeApp } from "firebase/app"
+import { initializeApp, getApps } from "firebase/app"
 import { initializeAuth } from "firebase/auth"
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getFirestore } from "firebase/firestore"
-import type { Persistence } from "firebase/auth"
 
+// Firebase 設定
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FB_API_KEY,
   authDomain: process.env.EXPO_PUBLIC_FB_AUTH_DOMAIN,
@@ -13,13 +12,14 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FB_APP_ID
 }
 
-const app = initializeApp(firebaseConfig)
+// すでに初期化済みなら再初期化しない
+const app = getApps()[0] ?? initializeApp(firebaseConfig)
 
-// React NativeでのAuth初期化、AsyncStorageを永続化に指定
-const auth = initializeAuth(app, {
-  persistence: AsyncStorage as unknown as Persistence
-})
+// Auth 初期化（永続化なし）
+const auth = initializeAuth(app)
 
-const db = getFirestore(app)
+export { auth }
+export default app
 
-export { auth, db }
+export const db = getFirestore(app)
+
